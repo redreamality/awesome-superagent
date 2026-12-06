@@ -56,7 +56,7 @@ curl -s -H 'x-orchestrator-request: 1' $api/state | jq '.health'
 
 CLI 没有打印原因时，报错常见以下 4 种形式（12.2.2 节；原型运行中调用 gh、lark-cli 或 git 时，单次时限为 90 秒）：
 
-<!-- >>> book 12.2.2#1 (P3524) -->
+<!-- >>> book 12.2.2#1 (P3527) -->
 ```text
 … timed out after 90 s
 … was stopped by …
@@ -67,7 +67,7 @@ CLI 没有打印原因时，报错常见以下 4 种形式（12.2.2 节；原型
 
 这时以运维者的系统用户身份手动运行报错里点名的程序，查看它自身的输出。例如 GitHub 包装脚本出问题时，运行部署时用过的那条命令（12.2.2 节）：
 
-<!-- >>> book 12.2.2#2 (P3527) -->
+<!-- >>> book 12.2.2#2 (P3530) -->
 ```bash
 gh-agent api user --jq .login
 ```
@@ -75,7 +75,7 @@ gh-agent api user --jq .login
 
 机器配置里有未知的键时，日志里的报错以这句开头（12.2.3 节）：
 
-<!-- >>> book 12.2.3#1 (P3532) -->
+<!-- >>> book 12.2.3#1 (P3535) -->
 ```text
 dsh-superagent configuration has keys it does not use: …
 ```
@@ -83,7 +83,7 @@ dsh-superagent configuration has keys it does not use: …
 
 查看执行器负载：`GET state` 的 `load` 字段，`running` 是正在运行的执行器 Session 数，`queued` 是排队的 Ticket 数，`maxWorkers` 是上限（12.4.4 节；脚本版 [`../load.sh`](../load.sh)）：
 
-<!-- >>> book 12.4.4#1 (P3679) -->
+<!-- >>> book 12.4.4#1 (P3682) -->
 ```bash
 api=http://127.0.0.1:3082/orchestrator/api
 curl -s -H 'x-orchestrator-request: 1' $api/state | jq '.load'

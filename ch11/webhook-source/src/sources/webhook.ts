@@ -74,7 +74,6 @@ export const webhookKind: SourceKind<WebhookConfig> = {
     },
   },
   // <<< book
-  // Optional (11.5.2): hookq in this example has no reply_to field, so meta.replyTo is never set and this returns undefined.
   // >>> book 11.5.2#2
   repliesTo: trigger => typeof trigger.meta.replyTo === 'string' ? key('webhook', trigger.meta.replyTo) : undefined,
   // <<< book

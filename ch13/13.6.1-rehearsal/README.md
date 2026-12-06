@@ -8,7 +8,7 @@
 
 在临时 `DSH_HOME` 下，仿照 5.4.1 节 5 条安装命令中的第 4、5 条，新建一个不同名字的 profile，并安装 bundle：
 
-<!-- >>> book 13.6.1#1 (P4008) -->
+<!-- >>> book 13.6.1#1 (P4011) -->
 ```bash
 DSH_HOME=<rehearsal home> dsh <rehearsal profile> --from-default-profile web --dump-config > /dev/null
 DSH_HOME=<rehearsal home> dsh plugin --profile <rehearsal profile> add "link:<rehearsal checkout>"
@@ -18,7 +18,7 @@ ls <rehearsal home>/profiles/<rehearsal profile>
 
 演练库里的 `master-id` 要删掉，否则演练实例会把自己当成生产实例的主 Session。原型没有提供这个操作，只能直接改数据库。键值表的结构是 `kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)`，键名是 `master-id`：
 
-<!-- >>> book 13.6.1#2 (P4014) -->
+<!-- >>> book 13.6.1#2 (P4017) -->
 ```bash
 sqlite3 "<rehearsal stateDir>/orchestrator.sqlite" "DELETE FROM kv WHERE key = 'master-id'"
 sqlite3 "<rehearsal stateDir>/orchestrator.sqlite" "SELECT count(*) FROM kv WHERE key = 'master-id'"

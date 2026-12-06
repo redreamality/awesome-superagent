@@ -1,4 +1,4 @@
-# >>> book A.2#1 (P4165)
+# >>> book A.2#1 (P4168)
 # Example profile configuration ($DSH_HOME/profiles/<profile>/cordis.patch.yml).
 # Replace <placeholders> before first start; see the deployment guide.
 - id: webserver

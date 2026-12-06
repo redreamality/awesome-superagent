@@ -2,7 +2,7 @@
 
 > 本文是《Super Agent 实战》附录C的 Markdown 版，内容以书为准，按 CC BY-NC-SA 4.0 许可（见仓库根目录 LICENSE-CC-BY-NC-SA-4.0）。其中的代码段与书逐字一致（`>>> book` 标记之间）。书中的“见第X章”指书的章节；本仓库对应的目录见根目录 README。
 
-本附录列出本书依据的上游资源，供你查原文、读源码和跟进更新。全书正文不给出链接，所有上游URL都集中列在本附录中。
+本附录列出本书依据的上游资源，供你查原文、读源码和跟进更新，最后一节介绍本书的配套仓库。全书正文不给出链接，所有上游URL都集中列在本附录中。
 
 各条资源按与本书的关系排列：先列一手材料（DeepSeek原文、原型仓库），再列DSH，最后是第三方的转述与解读。各处说法不一致时，以原型仓库的文档为准，其次是原型的源码与提示词，再次是DeepSeek原文，媒体转述排在最后。
 
@@ -128,7 +128,11 @@ README要求按编号顺序阅读文档，每篇文档只以前面几篇为基�
 
 安装DSH的命令照录部署文档原文，用的是npm而不是pnpm：
 
-{{book C.3#1 bash}}
+<!-- >>> book C.3#1 (P5487) -->
+```bash
+npm install -g @deepseek-ai/dsh@0.2.1-rc.3
+```
+<!-- <<< book -->
 
 部署文档写明，指定的版本之外，其他版本必须满足`engines.dsh`的范围；日志提示插件与正在运行的dsh不兼容时，就应安装一个在该范围内的DSH版本（见第12章）。
 
@@ -212,16 +216,14 @@ DSH本身的用法（如Web界面、模型配置、运行模式等）不在原�
 
 ## C.5 本书配套仓库
 
-本书各章实操用到的脚本、配置模板和示例代码，以及附录A～C的Markdown版，都整理在配套仓库awesome-superagent中，地址为https://github.com/redreamality/awesome-superagent。仓库的主要目录如下。
+本书各章实操用到的脚本、配置模板和示例代码，以及附录A～C的Markdown版，都整理在配套仓库awesome-superagent中。仓库的基本情况如下。
 
-**ch01～ch13**：各章的实操，每个实操框一个子目录，目录名以小节号开头，例如ch05/5.3-gh-agent对应5.3节的“为Agent账号创建gh包装脚本”。
+**地址**：https://github.com/redreamality/awesome-superagent
 
-**ch11/webhook-source**：第11章webhook Source的完整代码、测试和对原型的改动，能在本书核对的原型版本上通过pnpm check。
+**目录**：ch01～ch13按章存放各章的实操，每个实操框对应一个子目录，目录名以小节号开头，例如ch05/5.3-gh-agent对应5.3节的实操；ch11/webhook-source是第11章webhook Source的完整代码和测试；solutions是动手练习7-2、9-3、11-1的参考答案；appendix是附录A～C的Markdown版；diagrams是书中流程图的Mermaid源文件。
 
-**solutions**：动手练习7-2、9-3、11-1的参考答案。
+**与本书的对应**：书中印出的代码段在仓库里原样保留，并用注释标出所在的小节；仓库补充的内容（如补全的测试、带检查的脚本）在各目录的说明里单独列出。仓库根目录的upstream.lock记录了本书核对的原型提交（见表C-2），运行scripts/fetch-prototype.sh可以克隆原型并切换到这个版本。
 
-**appendix**：附录A～C的Markdown版，便于搜索和复制。
+**许可**：代码采用MIT许可；附录、术语表和图的源文件采用CC BY-NC-SA 4.0许可；改编自原型的部分保留原型的MIT版权声明。
 
-**reference、diagrams**：书中上游摘录的出处，以及书中流程图、架构图的Mermaid源文件。
-
-书中印出的代码段在仓库里原样保留，并用注释标出所在的小节；仓库补充的部分（如补全的测试、带检查的脚本）在各目录的说明里单独列出。仓库根目录的upstream.lock记录了本书核对的原型提交，运行scripts/fetch-prototype.sh即可克隆原型并切换到这个版本。与1.6.1节的平台说明一致，仓库里的命令适用于Linux、macOS或WSL。
+**平台**：与1.6.1节的说明一致，仓库里的命令适用于Linux、macOS或WSL。会改动部署的脚本默认只显示将要执行的操作，加上--apply参数才会执行。书中代码的勘误会同步记录在仓库的ERRATA.md里。

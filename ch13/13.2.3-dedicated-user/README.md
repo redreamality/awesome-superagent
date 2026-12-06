@@ -4,7 +4,7 @@
 
 （1）创建专用用户并切换到该用户：
 
-<!-- >>> book 13.2.3#1 (P3839) -->
+<!-- >>> book 13.2.3#1 (P3842) -->
 ```bash
 sudo useradd --create-home superagent
 sudo -iu superagent

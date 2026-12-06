@@ -12,7 +12,15 @@
 
 下面5条命令只在还没有`superagent` profile的设备上运行一次，详解见第5章。
 
-{{book A.1.1#1 bash}}
+<!-- >>> book A.1.1#1 (P4049) -->
+```bash
+npm install -g @deepseek-ai/dsh@0.2.1-rc.3
+git clone <this repository> dsh-superagent && cd dsh-superagent
+pnpm install && pnpm build
+dsh superagent --from-default-profile web --dump-config > /dev/null
+dsh plugin --profile superagent add "link:$PWD"
+```
+<!-- <<< book -->
 
 各条命令的作用如表A-1所示。
 
@@ -117,7 +125,22 @@
 
 机器配置写在profile的`cordis.patch.yml`里，路径是 `~/.dsh/profiles/superagent/cordis.patch.yml`（设置了`DSH_HOME`时以它代替 `~/.dsh`）。把原型的`examples/profile.cordis.patch.yml`复制到该路径，替换原文件，再替换所有尖括号占位符，详解见第5章。示例全文如下；第二行注释的末尾原本指向仓库里的部署文档，这里改写为the deployment guide。
 
-{{book A.2#1 yaml}}
+<!-- >>> book A.2#1 (P4168) -->
+```yaml
+# Example profile configuration ($DSH_HOME/profiles/<profile>/cordis.patch.yml).
+# Replace <placeholders> before first start; see the deployment guide.
+- id: webserver
+  config:
+    host: 127.0.0.1
+    port: 3082
+- id: dsh-superagent
+  config:
+    stateDir: <absolute path, for example /home/me/.dsh/state/superagent>
+# Feishu is optional: uncomment to enable its Source, then set the bot's lark-cli on the Feishu Source.
+# - id: dsh-superagent-feishu
+#   disabled: false
+```
+<!-- <<< book -->
 
 示例中3个条目各自的作用如表A-7所示。
 
@@ -315,7 +338,14 @@ Ticket专属的值（目录、短名、id、编号、PR head、群）来自Ticke
 
 通过管理API保存设置的权限与面板相同，可以修改执行环境和部署检查用到的账号字段；主Session通过工具保存设置时无法修改这些字段。下面是原型部署文档给出的保存GitHub Source的示例：先读出当前revision，再只写`repository`和`cli`这两个键，其余键取默认值。运行该示例需要`jq`；第三行的`PUT`会真正改写GitHub Source的仓库和CLI，并触发账号检查，只想读取设置时不要运行这一行。
 
-{{book A.5.1#1 bash}}
+<!-- >>> book A.5.1#1 (P4508) -->
+```bash
+api=http://127.0.0.1:3082/orchestrator/api
+rev=$(curl -s -H 'x-orchestrator-request: 1' $api/settings | jq '.sources[] | select(.id == "github") | .revision')
+curl -s -X PUT -H 'x-orchestrator-request: 1' -H 'content-type: application/json' $api/settings/source:github \
+  -d "{\"value\": {\"enabled\": true, \"config\": {\"repository\": \"acme/widgets\", \"cli\": \"$HOME/.local/bin/gh-agent\"}}, \"revision\": $rev}"
+```
+<!-- <<< book -->
 
 > **注意**：这条命令只适合首次填写仓库和CLI。在已有配置上照搬这条命令，会把4个“全收”开关和`pollSeconds`、`failuresBeforeError`重置为默认值。修改已有配置时，先`GET settings`读出整块，在整块上修改后再写回，写法见6.2节。
 

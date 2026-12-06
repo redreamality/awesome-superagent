@@ -10,7 +10,7 @@
 
 （1）等到没有执行器正处于一轮工作的中途。（2）备份 `<stateDir>/orchestrator.sqlite`。（3）（4）记下当前提交后升级、重启并检查状态：
 
-<!-- >>> book 13.5.1#1 (P3955) -->
+<!-- >>> book 13.5.1#1 (P3958) -->
 ```bash
 git rev-parse HEAD
 git pull && pnpm install && pnpm build
@@ -30,7 +30,7 @@ ch13/13.5-upgrade-backup/upgrade.sh --state-dir /home/me/.dsh/state/superagent -
 
 原型文档没有写回滚步骤。下面的骨架来自 Git 与 SQLite 的通用做法，`<old commit>` 是升级前执行 `git rev-parse HEAD` 得到的提交（`upgrade.sh` 会打印并记在备份文件旁的 `.commit` 文件里）：
 
-<!-- >>> book 13.5.2#1 (P3964) -->
+<!-- >>> book 13.5.2#1 (P3967) -->
 ```bash
 scripts/dsh-superagent stop
 git checkout <old commit> && pnpm install && pnpm build
@@ -45,7 +45,7 @@ scripts/dsh-superagent status
 
 服务运行时，最近的写入可能还留在同目录的 `orchestrator.sqlite-wal` 文件里，只复制主文件会漏掉它们。`.backup` 由 SQLite 自己生成一份一致的副本：
 
-<!-- >>> book 13.5.5#1 (P3979) -->
+<!-- >>> book 13.5.5#1 (P3982) -->
 ```bash
 umask 077
 sqlite3 "<stateDir>/orchestrator.sqlite" ".backup '<backup file>'"
