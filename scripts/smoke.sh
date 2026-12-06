@@ -82,6 +82,7 @@ expect 'ch12 explain-status.sh --code 3 explains setup' 'waiting for setup' "$ro
 
 export DSH_HOME="$tmp/dsh"
 mkdir -p "$DSH_HOME/profiles/superagent"
+# shellcheck disable=SC2088  # a literal ~ is the point: the script must refuse it
 expect 'ch05 write-profile.sh refuses a relative stateDir' 'absolute path' "$root/ch05/5.4-install/write-profile.sh" '~/state'
 "$root/ch05/5.4-install/write-profile.sh" "$tmp/state" > "$tmp/out" 2>&1
 grep -q "stateDir: $tmp/state" "$DSH_HOME/profiles/superagent/cordis.patch.yml" && ok 'ch05 write-profile.sh writes the absolute stateDir' || no 'ch05 write-profile.sh' "$(cat "$tmp/out")"
