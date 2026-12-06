@@ -1,0 +1,109 @@
+#!/usr/bin/env node
+// A stand-in for hookq, the imaginary queue CLI of Chapter 11 (table 11-7), for exercise 11-1 and manual tests.
+// Not part of the book's code: the book only fixes the contract this script follows.
+//
+//   hookq pull --after <n> --json
+//   hookq reply --conversation <id> --to <message id> --key <key> --text <text>
+//   hookq thread --conversation <id> --root <message id> --json [--after <cursor>]
+// and, to play the people on the queue:
+//   hookq say --conversation <id> --from <sender> [--bot] [--mention] [--thread <root id>] --text <text>
+//   hookq gone --conversation <id>        (later replies to it fail with 410)
+//
+// State lives in $HOOKQ_HOME (default ~/.hookq): messages.jsonl, replies.jsonl and gone.jsonl.
+// The agent's id on the queue is $HOOKQ_ME (default "agent"). Needs Node 22+ (as the prototype does) and nothing else; it is an ES module.
+
+import fs from 'node:fs'
+import path from 'node:path'
+import os from 'node:os'
+
+const home = process.env.HOOKQ_HOME || path.join(os.homedir(), '.hookq')
+const me = process.env.HOOKQ_ME || 'agent'
+const PAGE = 20
+const file = name => path.join(home, name)
+
+function lines(name) {
+  try { return fs.readFileSync(file(name), 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line)) }
+  catch (error) { if (error.code === 'ENOENT') return []; throw error }
+}
+function append(name, value) {
+  fs.mkdirSync(home, { recursive: true })
+  fs.appendFileSync(file(name), JSON.stringify(value) + '\n')
+}
+function fail(code, message) {
+  process.stderr.write(JSON.stringify({ error: { code, message } }) + '\n')
+  process.exit(1)
+}
+function options(args) {
+  const out = { _: [] }
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]
+    if (!arg.startsWith('--')) { out._.push(arg); continue }
+    const name = arg.slice(2)
+    if (['json', 'bot', 'mention'].includes(name)) out[name] = true
+    else if (i + 1 < args.length) out[name] = args[++i]
+    else fail(400, `--${name} needs a value`)
+  }
+  return out
+}
+function need(opts, ...names) {
+  for (const name of names) if (typeof opts[name] !== 'string' || !opts[name]) fail(400, `--${name} is required`)
+}
+const print = value => process.stdout.write(JSON.stringify(value) + '\n')
+const gone = () => lines('gone.jsonl').map(item => item.conversation)
+
+function post({ conversation, from, bot, mention, thread, text }) {
+  const messages = lines('messages.jsonl')
+  const id = `m${messages.length + 1}`
+  const message = { id, conversation, ...(thread ? { thread } : {}), sender: { id: from, bot: Boolean(bot) },
+    mentions_me: Boolean(mention), text, at: new Date().toISOString(), url: `https://hookq.example/${conversation}/${id}` }
+  append('messages.jsonl', message)
+  return message
+}
+
+const [command, ...rest] = process.argv.slice(2)
+const opts = options(rest)
+switch (command) {
+  case 'pull': {
+    need(opts, 'after')
+    const after = Number(opts.after)
+    if (!Number.isInteger(after) || after < 0) fail(400, '--after must be a position')
+    const messages = lines('messages.jsonl')
+    print({ me, items: messages.slice(after), next: messages.length })
+    break
+  }
+  case 'thread': {
+    need(opts, 'conversation', 'root')
+    const all = lines('messages.jsonl').filter(item => item.conversation === opts.conversation
+      && (item.id === opts.root || item.thread === opts.root))
+    const start = opts.after ? Number(opts.after) : 0
+    const items = all.slice(start, start + PAGE)
+    print({ items, ...(start + PAGE < all.length ? { next: String(start + PAGE) } : {}) })
+    break
+  }
+  case 'reply': {
+    need(opts, 'conversation', 'to', 'key', 'text')
+    if (gone().includes(opts.conversation)) fail(410, `conversation ${opts.conversation} was deleted`)
+    const target = lines('messages.jsonl').find(item => item.id === opts.to && item.conversation === opts.conversation)
+    if (!target) fail(404, `no message ${opts.to} in ${opts.conversation}`)
+    // Once per key: a retried send with the same key posts nothing new.
+    const done = lines('replies.jsonl').find(item => item.key === opts.key)
+    if (done) { print({ ok: true, id: done.id, duplicate: true }); break }
+    const reply = post({ conversation: opts.conversation, from: me, bot: true, thread: target.thread || target.id, text: opts.text })
+    append('replies.jsonl', { key: opts.key, id: reply.id, to: opts.to })
+    print({ ok: true, id: reply.id })
+    break
+  }
+  case 'say': {
+    need(opts, 'conversation', 'from', 'text')
+    print(post(opts))
+    break
+  }
+  case 'gone': {
+    need(opts, 'conversation')
+    append('gone.jsonl', { conversation: opts.conversation })
+    print({ ok: true })
+    break
+  }
+  default:
+    fail(400, `unknown command ${command ?? '(none)'}; use pull, thread, reply, say or gone`)
+}

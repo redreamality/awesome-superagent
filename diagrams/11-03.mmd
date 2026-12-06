@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph S1["① 就绪判定"]
+    direction TB
+    S["等 setup 就绪"] --> Q0{"已配置？"}
+    Q0 -- "否" --> X["报 setupPending<br/>退出循环"]
+  end
+  subgraph S2["② 开关与等待"]
+    direction TB
+    C{"Source 开启？"} -- "否" --> W["等待 pollSeconds"]
+    W --> C
+  end
+  subgraph S3["③ 拉取一轮"]
+    direction TB
+    R["读游标并拉取"] --> V["逐条校验<br/>并 receive"]
+    V --> U["全部存完<br/>推进游标"]
+    R -- "失败" --> F{"连续失败<br/>满 3 次？"}
+    V -- "失败" --> F
+    F -- "是" --> ER["报 error"]
+  end
+  S3 -- "存完或失败" --> S2
+  S1 -- "是" --> S2
+  S2 -- "是" --> S3
+  classDef person fill:#fde2e2,stroke:#c0392b
+  class ER person

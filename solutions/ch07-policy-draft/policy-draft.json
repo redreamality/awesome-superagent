@@ -1,0 +1,24 @@
+{
+  "rules": [
+    {
+      "id": "copy",
+      "name": "Copy fixes",
+      "enabled": true,
+      "instruction": "Explicit requests to correct a typo, wording, punctuation or existing translation. Preserve product promises and business meaning."
+    },
+    {
+      "id": "stale-commands",
+      "name": "Stale command examples",
+      "enabled": true,
+      "instruction": "Explicit requests to update command examples in existing docs that no longer work with the current release. Change only the commands and their output. Do not add pages, change product promises or rewrite surrounding text."
+    }
+  ],
+  "sources": {
+    "github": {
+      "allowed": [{ "id": "<operator-login>" }],
+      "admission": {
+        "comments": { "listedUnaddressed": "ignore" }
+      }
+    }
+  }
+}

@@ -1,0 +1,3 @@
+#!/bin/sh
+export LARKSUITE_CLI_CONFIG_DIR="$HOME/.lark-cli-dsh-superagent"
+exec lark-cli "$@"

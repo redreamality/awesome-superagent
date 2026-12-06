@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph S1["① 到达与扇出"]
+    direction TB
+    A["新 Trigger"] --> F["扇出给订阅 Ticket<br/>只作上下文"]
+  end
+  subgraph S2["② 归执行器"]
+    direction TB
+    Q{"人的消息，且有<br/>Ticket 拥有？"}
+    Q -- "是" --> T["归该 Ticket 执行器"]
+    T --> H{"在范围内？"}
+    H -- "是" --> W["执行器处理"]
+    H -- "否" --> B["交回一次<br/>再进 Eval"]
+    Q -- "否" --> N["进 Eval"]
+  end
+  subgraph S3["③ Eval"]
+    direction TB
+    G["准入定强度"] --> R["主 Session<br/>研判出 Decision"]
+  end
+  S1 --> S2
+  S2 --> S3

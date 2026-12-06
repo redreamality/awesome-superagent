@@ -1,0 +1,15 @@
+flowchart TB
+  subgraph R1["① 驱动与检查"]
+    direction LR
+    T["定时消息"] --> W["Watchdog Session"]
+    W --> I["检查基础设施"]
+    W --> P["检查任务进展"]
+  end
+  subgraph R2["② 判定与处置"]
+    direction LR
+    Q{"发现异常？"} -- "否" --> N["无需介入"]
+    Q -- "是" --> Q2{"外部偶发<br/>故障？"}
+    Q2 -- "否" --> F["介入修复"]
+    Q2 -- "是" --> R["持续复查<br/>直至恢复"]
+  end
+  R1 --> R2

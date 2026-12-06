@@ -1,0 +1,16 @@
+flowchart LR
+  subgraph S1["① 先判待人"]
+    direction TB
+    S["未结束的 Ticket"] --> Q1{"四个待人条件<br/>之一成立？"}
+    Q1 -- "是" --> P["需要人处理"]
+  end
+  subgraph S2["② 派工与状态"]
+    direction TB
+    Q5{"没有或待启动<br/>的派工？"} -- "是" --> L5["排队中"]
+    Q5 -- "否" --> Q6{"waiting 或<br/>派工已结束？"}
+    Q6 -- "是" --> L6["等待新触发"]
+    Q6 -- "否" --> L7["执行中"]
+  end
+  S1 -- "否" --> S2
+  classDef person fill:#fff3d6,stroke:#b07800
+  class P person

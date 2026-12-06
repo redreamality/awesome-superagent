@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph S1["① bot 判定"]
+    direction TB
+    Q1{"消息来自 bot？"} -- "是" --> Q2{"在 bot 名单？"}
+    Q2 -- "是" --> I1["至多 inferred"]
+    Q2 -- "否" --> N1["不准入"]
+  end
+  subgraph S2["② 人的判定"]
+    direction TB
+    Q3{"在允许名单<br/>且点名 Agent？"}
+    Q3 -- "是" --> E1["explicit"]
+    Q3 -- "否" --> Q4{"所在格为<br/>explicit？"}
+    Q4 -- "是" --> E1
+    Q4 -- "否" --> Q5{"有 Ticket 的<br/>Thread 上跟进？"}
+    Q5 -- "是" --> F1["名单内 explicit<br/>名单外 inferred"]
+    Q5 -- "否" --> C1["查准入表格子<br/>inferred 或忽略"]
+  end
+  S1 -- "否" --> S2

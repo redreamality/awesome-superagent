@@ -1,0 +1,15 @@
+flowchart LR
+  subgraph S1["① 过滤"]
+    direction TB
+    A["外部消息"] --> Q1{"Agent<br/>自己发的？"}
+    Q1 -- "是" --> D["丢弃，不留记录"]
+    Q1 -- "否" --> Q2{"在监听范围内？"}
+    Q2 -- "否" --> F["存为被过滤<br/>的 Trigger"]
+  end
+  subgraph S2["② 分拣"]
+    direction TB
+    T["归入 Thread"] --> Q3{"已订阅且是<br/>人的跟进？"}
+    Q3 -- "是" --> S["归该 Ticket"]
+    Q3 -- "否" --> E["进入 Eval"]
+  end
+  S1 -- "是" --> S2

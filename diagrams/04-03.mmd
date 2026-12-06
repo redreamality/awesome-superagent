@@ -1,0 +1,8 @@
+flowchart TB
+  P["superagent profile"] --> M["主插件"]
+  P --> G["GitHub Source"]
+  P --> F["飞书 Source<br/>默认关闭"]
+  P --> UI["面板<br/>Superagent"]
+  M --> MS["主 Session<br/>router preset"]
+  M --> WS["执行器 Session<br/>每 Ticket 一个"]
+  M --> SD["状态目录<br/>stateDir"]

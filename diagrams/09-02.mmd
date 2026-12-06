@@ -1,0 +1,7 @@
+flowchart TB
+  S["顶部搜索"] --> T["Thread 详情<br/>触发页"]
+  T --> D["Trigger 与 Decision<br/>理由、规则"]
+  D --> K["Ticket 详情<br/>执行页"]
+  K --> M["授权详情"]
+  K --> I["Input"]
+  K --> A["Assignment"]

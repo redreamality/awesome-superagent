@@ -1,0 +1,15 @@
+flowchart LR
+  subgraph S1["① observe"]
+    direction TB
+    A["名单只放自己"] --> B["observe 运行"]
+    B --> C["审阅可接单记录"]
+    C --> Q{"判断都对？"}
+    Q -- "否" --> D["调整规则"]
+    D --> B
+  end
+  subgraph S2["② 切到 auto"]
+    direction TB
+    E["切到 auto"] --> F["复查已接 Ticket"]
+    F --> G["逐步扩大名单"]
+  end
+  S1 -- "是" --> S2

@@ -1,0 +1,9 @@
+flowchart TB
+  A["设置"] --> P["paused<br/>暂停开关"]
+  A --> S["sources<br/>Source 实例"]
+  A --> G["授权相关"]
+  A --> X["executor<br/>执行"]
+  G --> PO["policy<br/>授权策略"]
+  G --> EV["eval<br/>接单模式"]
+  PO --> R["rules<br/>规则"]
+  PO --> SP["各 Source 部分<br/>名单与准入表"]

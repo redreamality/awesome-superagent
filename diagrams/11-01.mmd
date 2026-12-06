@@ -1,0 +1,26 @@
+flowchart TB
+  subgraph IN["入口（胶水）"]
+    P["Source 插件"]
+    T["Session 工具"]
+    H["管理 API"]
+  end
+  E["Engine<br/>唯一写者"]
+  subgraph PORT["端口适配器"]
+    S["Store"]
+    R["Policy 与<br/>SourceRegistry"]
+    X["Assessor 与<br/>Executor"]
+    O["Outbox"]
+  end
+  Q["Effects 队列"]
+  D[("SQLite 数据库")]
+  P --> E
+  T --> E
+  H --> E
+  E --> S
+  E --> R
+  E --> X
+  E --> O
+  X --> Q
+  O --> Q
+  Q --> D
+  S --> D

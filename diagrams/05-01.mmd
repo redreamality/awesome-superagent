@@ -1,0 +1,8 @@
+flowchart TB
+  T["tmux 会话"] --> P["superagent profile"]
+  P --> W["面板"]
+  P --> S["状态目录"]
+  P --> G["gh-agent 包装"]
+  P --> L["lark-bot 包装<br/>可选"]
+  G --> GH["GitHub 仓库"]
+  L --> FS["飞书群聊"]

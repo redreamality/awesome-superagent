@@ -1,0 +1,16 @@
+flowchart LR
+  subgraph S1["① 前四个位置"]
+    direction TB
+    A["1 共享指令<br/>与角色"] --> B["2 三个团队段"]
+    B --> C["3 subscriptions<br/>与 replies"]
+    C --> D["4 dispatch<br/>或 work"]
+  end
+  subgraph S2["② 后四个位置"]
+    direction TB
+    E["5 admission<br/>仅主 Session"] --> F["6 交接指令"]
+    F --> G["7 environment"]
+    G --> H["8 policy<br/>仅主 Session"]
+  end
+  S1 --> S2
+  classDef main fill:#eef3fb,stroke:#3b5b8c
+  class E,H main

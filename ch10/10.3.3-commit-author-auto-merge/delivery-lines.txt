@@ -1,0 +1,3 @@
+Commit as Ada Lin <ada@example.com>.
+The merge CLI is /home/me/.local/bin/gh-merge.
+UI changes are approved by @adalin.

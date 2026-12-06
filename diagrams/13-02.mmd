@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph S1["① 查退出码"]
+    direction TB
+    A["每小时查状态"] --> Q{"退出码？"}
+    Q -- "0" --> S["静默"]
+    Q -- "2 或 3" --> N["报告，不重启"]
+  end
+  subgraph S2["② 退出 1 处理"]
+    direction TB
+    M{"已手动停止？"} -- "是" --> K["保持停止"]
+    M -- "否" --> R["respect-stop<br/>重启"]
+    R --> Q2{"仍退出 1<br/>或失败？"}
+    Q2 -- "否" --> S2N["按退出码处理"]
+    Q2 -- "是" --> L["读日志与排障<br/>修复并报告"]
+  end
+  S1 -- "退出 1" --> S2
+  classDef person stroke-width:3px
+  class N,L person

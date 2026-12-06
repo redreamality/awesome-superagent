@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "config": {
+    "cli": "/home/me/.local/bin/lark-bot",
+    "chats": [{ "chatId": "oc_…", "name": "…", "listen": "mentions" }],
+    "directMessages": true,
+    "otherChats": "none"
+  }
+}

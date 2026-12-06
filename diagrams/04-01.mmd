@@ -1,0 +1,15 @@
+flowchart LR
+  subgraph S1["① 触发"]
+    direction TB
+    A["Issue 评论<br/>@Agent 账号"] --> B["GitHub Source<br/>轮询收到"]
+  end
+  subgraph S2["② 评估接单"]
+    direction TB
+    C["Eval<br/>准入与研判"] -- "accept" --> D["建 Ticket<br/>原对话确认"]
+  end
+  subgraph S3["③ 执行交付"]
+    direction TB
+    E["prepare 命令<br/>建 Ticket 目录"] --> F["执行器 Session<br/>在目录里干活"] --> G["汇报结果<br/>如提 PR"] --> H["主 Session<br/>写回原对话"]
+  end
+  S1 --> S2
+  S2 --> S3

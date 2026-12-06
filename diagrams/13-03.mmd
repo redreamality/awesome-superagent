@@ -1,0 +1,15 @@
+flowchart LR
+  subgraph S1["① 升级前三步"]
+    direction TB
+    A["等执行器空闲"] --> B["备份数据库"]
+    B --> C["拉取并构建"]
+  end
+  subgraph S2["② 重启并检查"]
+    direction TB
+    D["重启实例"] --> E{"检查正常？"}
+    E -- "是" --> F["复核默认内容<br/>已更新的部件"]
+    E -- "否" --> G["排障，必要时<br/>用备份回滚"]
+  end
+  S1 --> S2
+  classDef person stroke-width:3px
+  class G person

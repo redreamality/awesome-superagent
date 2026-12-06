@@ -1,0 +1,11 @@
+{
+  "sources": {
+    "github": {
+      "allowed": [{"id": "<operator-login>"}],
+      "admission": {
+        "comments": {"listedUnaddressed": "inferred"},
+        "ci": {"unlistedUnaddressed": "inferred"}
+      }
+    }
+  }
+}

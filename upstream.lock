@@ -1,0 +1,9 @@
+# The prototype version this repository and the book were checked against.
+# scripts/fetch-prototype.sh reads these lines; keep the KEY=value form.
+#
+# The book's appendix C names the same tree: the prototype's history was rewritten after publication, so the commit the
+# first drafts cited (6337fc823ce20251c8de8085948165c81aaa701e) is no longer on main. Both commits have this tree.
+PROTOTYPE_URL=https://github.com/deepseek-ai/dsh-superagent-prototype
+PROTOTYPE_COMMIT=8c32a9dc5d72c033816c6a8110b37f40cf94fba4
+PROTOTYPE_TREE=3efbb036e5a56183c6bf642e2e1856a1f64e7be3
+DSH_VERSION=0.2.1-rc.3

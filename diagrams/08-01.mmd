@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph S1["① 开工"]
+    direction TB
+    A["accept<br/>建 Ticket"] --> B["prepare 建目录"]
+    B --> C["启动 Session<br/>并确认请求"]
+  end
+  subgraph S2["② 工作循环"]
+    direction TB
+    E["工作并汇报"] --> F{"还需要人吗？"}
+    F -- "需要" --> H["等人处理"]
+    H -- "人的消息" --> E
+  end
+  subgraph S3["③ 结束与唤醒"]
+    direction TB
+    G["结束"]
+  end
+  S1 --> S2
+  S2 -- "不需要" --> S3
+  S2 -- "PR 关闭" --> S3
+  S3 -- "人的消息<br/>复验后恢复" --> S2
+  classDef person fill:#fff3d6,stroke:#b07800
+  class H person

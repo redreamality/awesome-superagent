@@ -1,0 +1,21 @@
+flowchart LR
+  subgraph G1["① 查服务"]
+    direction TB
+    Q1{"1 服务<br/>在运行？"} -- "是" --> Q2{"2 Source<br/>开启且运行？"}
+    Q2 -- "是" --> Q3{"3 处理<br/>未暂停？"}
+  end
+  subgraph G2["② 查消息"]
+    direction TB
+    Q4{"4 作者<br/>在名单上？"} -- "是" --> Q5{"5 是新评论？"}
+    Q5 -- "是" --> Q6{"6 等过<br/>轮询间隔？"}
+  end
+  subgraph G3["③ 查记录"]
+    direction TB
+    Q7{"7 来源页<br/>未过滤？"} -- "是" --> Q8{"8 Decision<br/>是 accept？"}
+  end
+  G1 -- "是" --> G2
+  G2 -- "是" --> G3
+  G3 -- "是" --> OK["概览出现 Ticket"]
+  G1 -- "否" --> F["按对应步骤处理"]
+  G2 -- "否" --> F
+  G3 -- "否" --> F

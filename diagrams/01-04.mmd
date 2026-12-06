@@ -1,0 +1,15 @@
+flowchart LR
+  subgraph G1["① 必读"]
+    direction TB
+    A["设计思想"] --> B["原型全景"] --> Q{"你的目标？"}
+  end
+  subgraph G2["② 理解设计"]
+    direction TB
+    E["到此读完"]
+  end
+  subgraph G3["② 上线原型"]
+    direction TB
+    D["部署与接入"] --> X["授权、执行<br/>与日常使用"] --> M["扩展、排障<br/>与运维"]
+  end
+  G1 --> G2
+  G1 --> G3

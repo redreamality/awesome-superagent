@@ -1,0 +1,17 @@
+flowchart TB
+  subgraph R1["① 产生与归入"]
+    direction LR
+    S["Source"] -- "产生" --> T["Trigger"] -- "归入" --> TH["Thread"]
+  end
+  subgraph R2["② 评估"]
+    direction LR
+    E["Eval"] -- "ignore 等" --> R["记录在案"]
+  end
+  subgraph R3["③ 工单与执行"]
+    direction LR
+    K["Ticket"] -- "Assignment" --> W["执行器"]
+    K -- "Channel" --> W2["写回 Source"]
+  end
+  R1 -- "按批" --> R2
+  R2 -- "accept/stop" --> R3
+  R1 -- "订阅扇出" --> R3

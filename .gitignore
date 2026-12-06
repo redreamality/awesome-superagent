@@ -1,0 +1,10 @@
+# prototype checkouts made by scripts/fetch-prototype.sh or apply.sh
+/dsh-superagent/
+/prototype/
+node_modules/
+# diagrams/render.sh output
+/diagrams/out/
+# never commit tokens, logs or local state
+*.log
+.env
+.hookq/

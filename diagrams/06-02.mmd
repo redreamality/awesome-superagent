@@ -1,0 +1,14 @@
+flowchart TB
+  R["两个 Source"]
+  subgraph S1["GitHub"]
+    direction TB
+    G1["事件：<br/>通知与轮询"] --> G2["Thread：<br/>Issue 或 PR"]
+    G2 --> G3["Channel：<br/>评论与评审回复"]
+  end
+  subgraph S2["飞书"]
+    direction TB
+    F1["事件：<br/>实时与历史补收"] --> F2["Thread：话题"]
+    F2 --> F3["Channel：<br/>话题内回复"]
+  end
+  R --> S1
+  R --> S2

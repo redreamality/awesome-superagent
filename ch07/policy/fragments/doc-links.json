@@ -1,0 +1,1 @@
+{"rules": [{"id": "doc-links", "name": "Broken doc links", "enabled": true, "instruction": "Explicit requests to fix broken links in existing docs. Do not add pages, change product promises or rewrite surrounding text."}]}

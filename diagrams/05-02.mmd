@@ -1,0 +1,14 @@
+flowchart LR
+  subgraph S1["① 准备"]
+    direction TB
+    A["环境体检"] --> B["Agent 账号<br/>与包装"]
+    B --> C["安装 DSH<br/>与 bundle"]
+    C --> D["写机器配置"]
+  end
+  subgraph S2["② 启动与运行"]
+    direction TB
+    E["启动服务"] --> F["面板四步配置"]
+    F --> G["@Agent 试运行"]
+    G --> H["概览出现 Ticket"]
+  end
+  S1 --> S2

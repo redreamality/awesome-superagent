@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  schedule:
+    # Weekly: notice when the pinned prototype or its dependencies stop working.
+    - cron: '0 3 * * 1'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.20.0'
+      - name: Install pnpm
+        run: npm install -g pnpm@11.7.0
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq shellcheck jq python3-yaml
+      - name: Lint
+        run: scripts/lint.sh
+      - name: Smoke test of the chapter scripts
+        run: scripts/smoke.sh
+      - name: Fetch the pinned prototype
+        run: scripts/fetch-prototype.sh prototype
+      - name: Chapter 11 webhook Source on the pinned prototype (pnpm check)
+        run: |
+          ch11/webhook-source/apply.sh prototype
+          cd prototype
+          pnpm install --frozen-lockfile
+          pnpm typecheck
+          pnpm build
+          # The prototype's tests/followups.spec.ts has a timing-sensitive case that can time out under load;
+          # one retry absorbs it without hiding a real failure of the webhook Source.
+          pnpm exec vitest run --retry=1
+      - name: Validate the settings blocks with the prototype's schemas
+        run: node --experimental-transform-types --no-warnings scripts/validate-config.mjs --prototype prototype

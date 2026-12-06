@@ -1,0 +1,8 @@
+flowchart TB
+  M["hookq 消息"] --> A["身份"]
+  M --> U["actor<br/>发送者 id"]
+  M --> B["去向与范围"]
+  A --> T["Trigger id<br/>由消息 id 派生"]
+  A --> H["Thread<br/>会话加首条消息"]
+  B --> C["Channel 地址<br/>会话与回复挂点"]
+  B --> R["接收范围<br/>每个会话一行"]

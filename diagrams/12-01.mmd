@@ -1,0 +1,11 @@
+flowchart TB
+  A["出了问题"] --> S["运行 status"]
+  S --> Q{"退出码？"}
+  Q -- "1" --> R["restart<br/>再读最新日志"]
+  Q -- "2" --> E["看 errors<br/>修对应部件"]
+  Q -- "3" --> U["看 setup<br/>按链接补配置"]
+  Q -- "0" --> O["打开概览"]
+  O --> P["系统问题"]
+  O --> T["Ticket 阶段"]
+  classDef person stroke-width:3px
+  class E,U person

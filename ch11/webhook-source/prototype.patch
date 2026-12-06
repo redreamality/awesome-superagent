@@ -1,0 +1,87 @@
+diff --git a/cordis.patch.yml b/cordis.patch.yml
+index 5ada6df..0df5430 100644
+--- a/cordis.patch.yml
++++ b/cordis.patch.yml
+@@ -10,6 +10,10 @@
+     - id: dsh-superagent-feishu
+       name: dsh-superagent/feishu-watch
+       disabled: true
++    # Optional webhook Source (book chapter 11); reads the queue through the hookq CLI.
++    - id: dsh-superagent-webhook
++      name: dsh-superagent/webhook-watch
++      disabled: true
+     # The agent preset of every Executor Session (WORKER_PRESET in src/app/sessions.ts); the main Session has its own, below.
+     # It is DSH's `standard` preset with only what a worker needs, and a shell whose foreground command moves to a background job
+     # after 5 seconds, so a long command does not hold back a person's message, which the Session takes at its next step. Left
+diff --git a/docs/007-architecture.md b/docs/007-architecture.md
+index 184ea54..fed19b4 100644
+--- a/docs/007-architecture.md
++++ b/docs/007-architecture.md
+@@ -374,6 +374,7 @@ Some generic modules still refer directly to GitHub or Feishu:
+ | `src/sources/feishu-read.ts` | The `feishu/` reads of a Trigger's message, its root, parent and topic, and `feishuThreadContext`, which gives them to assessments with their images |
+ | `src/sources/admission-context.ts` | The bounded window an assessment starts from: the first pages of a Trigger's Thread, read through its kind, and the messages around the Trigger |
+ | `src/sources/feishu-image.ts` | Reads a Feishu message's image as an attachment for the assessing Session |
++| `src/sources/webhook.ts` | The webhook kind and plugin entry of 008 Cookbook, exported as `./webhook-watch`: `hookq` messages as Triggers, the poll round and the Channel |
+ | `src/client/index.tsx` | The client plugin entry: the sidebar entry, the main panel and the page in DeepSeek Harness's Plugin Manager |
+ | `src/client/app.tsx` | The panel: header, search, glossary, tabs and the page of the current route |
+ | `src/client/provider.tsx` | What every page reads from its host: copy, calls, navigation, notices, the state poll, and `restart`, which reads the state quickly while dsh-superagent restarts |
+@@ -408,6 +409,7 @@ Some generic modules still refer directly to GitHub or Feishu:
+ | `tests/policy.spec.ts` | Source scope, the gate, the admission table, Mandate revalidation, the Policy version, settings migrations and assessment outcomes |
+ | `tests/registry.spec.ts` | `SourceRegistry`: instances, validation, Policy parts, Channels and Thread context |
+ | `tests/sources.spec.ts` | The Feishu and GitHub Sources on a `SourceContext`: translation, polls and read positions, the pull request rules, health |
++| `tests/webhook.spec.ts` | The webhook Source of 008 Cookbook: translation, a poll round and its cursor, the Channel, the Thread context, the plugin and its part of the Policy |
+ | `tests/commands.spec.ts` | CLI calls as the deployment's accounts, the Channels' answers, and repository-scoped GitHub calls |
+ | `tests/feishu-read.spec.ts`, `tests/github-read.spec.ts` | Feishu and GitHub reads |
+ | `tests/admission-context.spec.ts`, `tests/feishu-image.spec.ts` | The Thread window of assessments, and Feishu image reads |
+diff --git a/package.json b/package.json
+index 6afd24b..9b06eba 100644
+--- a/package.json
++++ b/package.json
+@@ -16,6 +16,7 @@
+     "./client": "./lib/client.js",
+     "./github-watch": "./lib/github-watch.js",
+     "./feishu-watch": "./lib/feishu-watch.js",
++    "./webhook-watch": "./lib/webhook-watch.js",
+     "./package.json": "./package.json",
+     "./locale/*.json": "./locale/*.json"
+   },
+diff --git a/src/kv.ts b/src/kv.ts
+index e7ed695..a65aac8 100644
+--- a/src/kv.ts
++++ b/src/kv.ts
+@@ -55,4 +55,6 @@ export const KV = {
+   feishu: { chats: record<Record<string, boolean>>('feishu-chats'), history: family<string, [chat: string]>('feishu-history:'),
+     topics: family<Record<string, string>, [chat: string]>('feishu-history-threads:'),
+     seen: family<string[], [thread: string]>('thread-seen:'), initialized: family<boolean, [thread: string]>('thread-initialized:') },
++  /** Webhook Source (book chapter 11): the queue position after the last message taken in. */
++  webhook: { cursor: record<number>('webhook-cursor') },
+ }
+diff --git a/tests/bundle-patch.spec.ts b/tests/bundle-patch.spec.ts
+index 33c027a..e55f014 100644
+--- a/tests/bundle-patch.spec.ts
++++ b/tests/bundle-patch.spec.ts
+@@ -28,8 +28,8 @@ const presetOf = (rows: readonly Row[], id: string) => rows.map(row => row.confi
+ 
+ it('defines the worker preset Executor Sessions run under, with a shell that moves long commands to the background', async () => {
+   const rows = await patched()
+-  expect(rows.map(row => row.id)).toEqual(['dsh-superagent', 'dsh-superagent-github', 'dsh-superagent-feishu', 'dsh-superagent-worker-preset',
+-    'dsh-superagent-router-preset'])
++  expect(rows.map(row => row.id)).toEqual(['dsh-superagent', 'dsh-superagent-github', 'dsh-superagent-feishu', 'dsh-superagent-webhook',
++    'dsh-superagent-worker-preset', 'dsh-superagent-router-preset'])
+   const preset = presetOf(rows, WORKER_PRESET)
+   expect(preset.id).toBe(WORKER_PRESET)
+   const plugins = flat(preset.plugins)
+diff --git a/tsdown.config.ts b/tsdown.config.ts
+index 0aabd00..5e64cf1 100644
+--- a/tsdown.config.ts
++++ b/tsdown.config.ts
+@@ -7,7 +7,8 @@ const raw = { name: 'raw',
+   load: (id: string) => id.endsWith('?raw') ? { code: `export default ${JSON.stringify(readFileSync(id.slice(0, -4), 'utf8'))}`, moduleType: 'js' as const }
+     : undefined }
+ export default defineConfig([
+-  { entry: { index: 'src/index.ts', 'github-watch': 'src/sources/github.ts', 'feishu-watch': 'src/sources/feishu.ts' }, outDir: 'lib', format: 'esm', fixedExtension: false, platform: 'node', target: 'es2024', dts: true, clean: true, deps: { neverBundle: [/^@deepseek-ai\//, 'zod', 'proper-lockfile'] } },
++  { entry: { index: 'src/index.ts', 'github-watch': 'src/sources/github.ts', 'feishu-watch': 'src/sources/feishu.ts',
++    'webhook-watch': 'src/sources/webhook.ts' }, outDir: 'lib', format: 'esm', fixedExtension: false, platform: 'node', target: 'es2024', dts: true, clean: true, deps: { neverBundle: [/^@deepseek-ai\//, 'zod', 'proper-lockfile'] } },
+   { entry: { client: 'src/client/index.tsx' }, outDir: 'lib', format: 'cjs', platform: 'browser', dts: false, clean: false, plugins: [raw],
+     deps: { neverBundle: ['react', 'react/jsx-runtime', 'react-dom'] },
+     outputOptions: { entryFileNames: 'client.js', banner: 'window.__ModuleLoader__.load({ id: "dsh-superagent", factory: (require) => {', footer: 'return module.exports; } });', intro: 'var module = { exports: {} }; var exports = module.exports;' } },
